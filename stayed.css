@@ -1,0 +1,162 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  margin: 0;
+  font-family: Tahoma, 'Segoe UI', sans-serif;
+  background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+  color: #e2e8f0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  gap: 14px;
+}
+.screen.active { display: flex; }
+
+/* ---------- صفحه شروع ---------- */
+.logo { font-size: 70px; animation: float 2.4s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+h1 { margin: 0; font-size: 32px; color: #4ade80; }
+.subtitle { color: #94a3b8; margin: 0; font-size: 14px; }
+.subtitle span { color: #fbbf24; font-weight: bold; }
+
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 10px;
+}
+.mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 8px;
+  background: #1e293b;
+  border: 2px solid #334155;
+  border-radius: 16px;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: all .2s;
+}
+.mode-btn:active { transform: scale(0.96); border-color: #4ade80; }
+.mode-icon { font-size: 28px; }
+.mode-title { font-weight: bold; font-size: 16px; color: #4ade80; }
+.mode-desc { font-size: 11px; color: #94a3b8; }
+
+/* ---------- HUD ---------- */
+.hud {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+}
+.hud-item {
+  flex: 1;
+  background: #1e293b;
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+  border: 1px solid #334155;
+}
+.hud-label { display: block; font-size: 11px; color: #94a3b8; }
+.hud-value { display: block; font-size: 20px; font-weight: bold; color: #4ade80; }
+
+/* ---------- Canvas ---------- */
+.canvas-wrap { position: relative; }
+canvas {
+  border-radius: 14px;
+  border: 2px solid #334155;
+  box-shadow: 0 0 30px rgba(74,222,128,.15);
+  max-width: 90vw;
+  max-height: 50vh;
+}
+
+/* ---------- کنترل‌ها ---------- */
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  direction: ltr;
+  margin-top: 6px;
+}
+.row { display: flex; gap: 8px; }
+.btn {
+  width: 56px; height: 56px;
+  border: none; border-radius: 14px;
+  background: #334155;
+  color: #e2e8f0;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 4px #1e293b;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn:active { box-shadow: 0 2px #1e293b; transform: translateY(2px); }
+.btn.pause { background: #475569; font-size: 18px; }
+
+/* ---------- Overlay ---------- */
+.overlay {
+  position: absolute; inset: 0;
+  background: rgba(15,23,42,.85);
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 14px;
+}
+.overlay.hidden { display: none; }
+.overlay-box {
+  text-align: center;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 20px;
+}
+
+/* ---------- Game Over ---------- */
+.gameover-box {
+  background: #1e293b;
+  border: 2px solid #334155;
+  border-radius: 20px;
+  padding: 26px 30px;
+  text-align: center;
+  max-width: 320px;
+  width: 100%;
+  box-shadow: 0 0 40px rgba(0,0,0,.5);
+}
+.gameover-icon { font-size: 56px; margin-bottom: 6px; }
+.gameover-box h2 { margin: 0 0 12px; color: #f87171; }
+.go-score, .go-best { margin: 6px 0; font-size: 16px; color: #cbd5e1; }
+.go-score b { color: #4ade80; font-size: 22px; }
+.go-best b { color: #fbbf24; font-size: 18px; }
+.new-record {
+  color: #fbbf24;
+  font-weight: bold;
+  animation: pulse 1s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+.hidden { display: none !important; }
+
+.go-buttons { display: flex; gap: 10px; margin-top: 16px; }
+.btn-primary, .btn-secondary {
+  flex: 1;
+  padding: 12px;
+  border: none; border-radius: 12px;
+  font-size: 15px; font-weight: bold;
+  cursor: pointer;
+  color: white;
+}
+.btn-primary { background: #16a34a; box-shadow: 0 4px #15803d; }
+.btn-secondary { background: #475569; box-shadow: 0 4px #334155; }
+.btn-primary:active, .btn-secondary:active { transform: translateY(2px); box-shadow: none; }
