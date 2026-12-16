@@ -1,99 +1,285 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0f172a">
-<title>مار حرفه‌ای | Snake Pro</title>
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>بازی مار پیشرفته</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background-color: #1e1e2e;
+      color: #cdd6f4;
+      font-family: Tahoma, sans-serif;
+      touch-action: none;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      width: 90vw;
+      max-width: 360px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .score-box {
+      background: #313244;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+    .controls-top {
+      margin-bottom: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    select, button.restart-btn {
+      background-color: #313244;
+      color: #fff;
+      border: 1px solid #45475a;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: Tahoma, sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.restart-btn {
+      background-color: #a6e3a1;
+      color: #11111b;
+      font-weight: bold;
+      border: none;
+    }
+    canvas {
+      border: 3px solid #a6e3a1;
+      background-color: #11111b;
+      border-radius: 8px;
+      box-shadow: 0 0 20px rgba(166, 227, 161, 0.15);
+      width: 90vw;
+      height: 90vw;
+      max-width: 360px;
+      max-height: 360px;
+    }
+    .d-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 60px);
+      grid-template-rows: repeat(2, 60px);
+      gap: 8px;
+      margin-top: 15px;
+      direction: ltr;
+    }
+    .d-btn {
+      background-color: #313244;
+      color: #a6e3a1;
+      border: 2px solid #45475a;
+      border-radius: 12px;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .d-btn:active {
+      background-color: #a6e3a1;
+      color: #11111b;
+    }
+    .up { grid-column: 2; grid-row: 1; }
+    .left { grid-column: 1; grid-row: 2; }
+    .down { grid-column: 2; grid-row: 2; }
+    .right { grid-column: 3; grid-row: 2; }
+  </style>
 </head>
 <body>
 
-<!-- صفحه شروع -->
-<div id="startScreen" class="screen active">
-  <div class="logo">🐍</div>
-  <h1>مار حرفه‌ای</h1>
-  <p class="subtitle">بهترین رکورد شما: <span id="bestScoreStart">0</span></p>
-
-  <div class="modes">
-    <button class="mode-btn" data-mode="classic">
-      <span class="mode-icon">🎯</span>
-      <span class="mode-title">کلاسیک</span>
-      <span class="mode-desc">دیوارها کشنده‌اند</span>
-    </button>
-    <button class="mode-btn" data-mode="wrap">
-      <span class="mode-icon">🌀</span>
-      <span class="mode-title">بدون دیوار</span>
-      <span class="mode-desc">از لبه عبور کن</span>
-    </button>
-    <button class="mode-btn" data-mode="speed">
-      <span class="mode-icon">⚡</span>
-      <span class="mode-title">سرعت</span>
-      <span class="mode-desc">هرچه بیشتر، سریع‌تر</span>
-    </button>
-    <button class="mode-btn" data-mode="obstacle">
-      <span class="mode-icon">🧱</span>
-      <span class="mode-title">موانع</span>
-      <span class="mode-desc">دیوارهای داخلی</span>
-    </button>
-  </div>
-</div>
-
-<!-- صفحه بازی -->
-<div id="gameScreen" class="screen">
-  <div class="hud">
-    <div class="hud-item">
-      <span class="hud-label">امتیاز</span>
-      <span class="hud-value" id="score">0</span>
-    </div>
-    <div class="hud-item">
-      <span class="hud-label">رکورد</span>
-      <span class="hud-value" id="bestScore">0</span>
-    </div>
-    <div class="hud-item">
-      <span class="hud-label">طول</span>
-      <span class="hud-value" id="length">3</span>
-    </div>
+  <div class="header">
+    <div class="score-box">امتیاز: <span id="score">0</span></div>
+    <div class="score-box">رکورد: <span id="highScore">0</span></div>
   </div>
 
-  <div class="canvas-wrap">
-    <canvas id="gameCanvas" width="360" height="360"></canvas>
-    <div id="pauseOverlay" class="overlay hidden">
-      <div class="overlay-box">
-        <h2>⏸ توقف</h2>
-        <button class="btn-primary" onclick="Game.resume()">ادامه</button>
-        <button class="btn-secondary" onclick="Game.quit()">خروج</button>
-      </div>
-    </div>
+  <div class="controls-top">
+    <label for="speed">سرعت:</label>
+    <select id="speed" onchange="resetGame()">
+      <option value="150">آهسته</option>
+      <option value="105" selected>معمولی</option>
+      <option value="70">سریع</option>
+    </select>
+    <button class="restart-btn" onclick="resetGame()">شروع مجدد</button>
   </div>
 
-  <div class="controls">
-    <button class="btn" data-dir="UP">▲</button>
-    <div class="row">
-      <button class="btn" data-dir="LEFT">◀</button>
-      <button class="btn pause" onclick="Game.pause()">⏸</button>
-      <button class="btn" data-dir="RIGHT">▶</button>
-    </div>
-    <button class="btn" data-dir="DOWN">▼</button>
-  </div>
-</div>
+  <canvas id="game" width="360" height="360"></canvas>
 
-<!-- صفحه پایان -->
-<div id="gameOverScreen" class="screen">
-  <div class="gameover-box">
-    <div class="gameover-icon" id="goIcon">💀</div>
-    <h2 id="goTitle">بازی تمام شد!</h2>
-    <p class="go-score">امتیاز: <b id="finalScore">0</b></p>
-    <p class="go-best">بهترین رکورد: <b id="finalBest">0</b></p>
-    <p id="newRecordMsg" class="new-record hidden">🎉 رکورد جدید!</p>
-    <div class="go-buttons">
-      <button class="btn-primary" onclick="Game.restart()">🔄 دوباره</button>
-      <button class="btn-secondary" onclick="Game.quit()">🏠 منو</button>
-    </div>
+  <div class="d-pad">
+    <button class="d-btn up" onclick="setDirection('UP')">▲</button>
+    <button class="d-btn left" onclick="setDirection('LEFT')">◀</button>
+    <button class="d-btn down" onclick="setDirection('DOWN')">▼</button>
+    <button class="d-btn right" onclick="setDirection('RIGHT')">▶</button>
   </div>
-</div>
 
-<script src="game.js"></script>
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const box = 18;
+    const gridCount = canvas.width / box;
+
+    let score = 0;
+    let highScore = localStorage.getItem("snakeHighScore") || 0;
+    document.getElementById("highScore").innerText = highScore;
+
+    let snake = [];
+    let food = {};
+    let d = "";
+    let nextD = "";
+    let gameInterval;
+    let isGameOver = false;
+
+    function initGame() {
+      score = 0;
+      document.getElementById("score").innerText = score;
+      snake = [{ x: 10 * box, y: 10 * box }];
+      d = "";
+      nextD = "";
+      isGameOver = false;
+      food = randomFood();
+      
+      clearInterval(gameInterval);
+      const speed = parseInt(document.getElementById("speed").value);
+      gameInterval = setInterval(draw, speed);
+    }
+
+    function resetGame() {
+      initGame();
+    }
+
+    function setDirection(newDir) {
+      if (isGameOver) return;
+      if (newDir === "LEFT" && d !== "RIGHT") nextD = "LEFT";
+      else if (newDir === "UP" && d !== "DOWN") nextD = "UP";
+      else if (newDir === "RIGHT" && d !== "LEFT") nextD = "RIGHT";
+      else if (newDir === "DOWN" && d !== "UP") nextD = "DOWN";
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") setDirection("LEFT");
+      else if (e.key === "ArrowUp") setDirection("UP");
+      else if (e.key === "ArrowRight") setDirection("RIGHT");
+      else if (e.key === "ArrowDown") setDirection("DOWN");
+    });
+
+    // پشتیبانی از کشیدن انگشت (Swipe) روی صفحه نمایش
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    canvas.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    canvas.addEventListener("touchend", (e) => {
+      let touchEndX = e.changedTouches[0].screenX;
+      let touchEndY = e.changedTouches[0].screenY;
+      let dx = touchEndX - touchStartX;
+      let dy = touchEndY - touchStartY;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        if (dx > 20) setDirection("RIGHT");
+        else if (dx < -20) setDirection("LEFT");
+      } else {
+        if (dy > 20) setDirection("DOWN");
+        else if (dy < -20) setDirection("UP");
+      }
+    }, { passive: true });
+
+    function randomFood() {
+      let newFood;
+      while (true) {
+        newFood = {
+          x: Math.floor(Math.random() * gridCount) * box,
+          y: Math.floor(Math.random() * gridCount) * box
+        };
+        if (!snake.some(seg => seg.x === newFood.x && seg.y === newFood.y)) {
+          break;
+        }
+      }
+      return newFood;
+    }
+
+    function draw() {
+      d = nextD;
+      ctx.fillStyle = "#11111b";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // رسم مار
+      for (let i = 0; i < snake.length; i++) {
+        ctx.fillStyle = i === 0 ? "#a6e3a1" : "#40a02b";
+        ctx.beginPath();
+        ctx.roundRect(snake[i].x, snake[i].y, box - 1, box - 1, 4);
+        ctx.fill();
+      }
+
+      // رسم غذا
+      ctx.fillStyle = "#f38ba8";
+      ctx.beginPath();
+      ctx.arc(food.x + box / 2, food.y + box / 2, box / 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (d === "") return;
+
+      let snakeX = snake[0].x;
+      let snakeY = snake[0].y;
+
+      if (d === "LEFT") snakeX -= box;
+      if (d === "UP") snakeY -= box;
+      if (d === "RIGHT") snakeX += box;
+      if (d === "DOWN") snakeY += box;
+
+      // خوردن غذا
+      if (snakeX === food.x && snakeY === food.y) {
+        score++;
+        document.getElementById("score").innerText = score;
+        if (score > highScore) {
+          highScore = score;
+          localStorage.setItem("snakeHighScore", highScore);
+          document.getElementById("highScore").innerText = highScore;
+        }
+        food = randomFood();
+      } else {
+        snake.pop();
+      }
+
+      let newHead = { x: snakeX, y: snakeY };
+
+      // بررسی برخورد با دیوار یا بدن
+      if (
+        snakeX < 0 || snakeX >= canvas.width ||
+        snakeY < 0 || snakeY >= canvas.height ||
+        snake.some(seg => seg.x === newHead.x && seg.y === newHead.y)
+      ) {
+        clearInterval(gameInterval);
+        isGameOver = true;
+        ctx.fillStyle = "rgba(17, 17, 27, 0.8)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#f38ba8";
+        ctx.font = "bold 24px Tahoma";
+        ctx.textAlign = "center";
+        ctx.fillText("بازی تمام شد!", canvas.width / 2, canvas.height / 2 - 10);
+        ctx.fillStyle = "#cdd6f4";
+        ctx.font = "16px Tahoma";
+        ctx.fillText("برای بازی دوباره دکمه شروع مجدد را بزنید", canvas.width / 2, canvas.height / 2 + 25);
+        return;
+      }
+
+      snake.unshift(newHead);
+    }
+
+    initGame();
+  </script>
 </body>
 </html>
